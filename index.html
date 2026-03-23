@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parabole — Strategy 2026</title>
+<style>
+  @font-face { font-family: 'Safiro'; src: url('fonts/Safiro-Regular.otf') format('opentype'); font-weight: 400; }
+  @font-face { font-family: 'Safiro'; src: url('fonts/Safiro-Medium.otf') format('opentype'); font-weight: 500; }
+  @font-face { font-family: 'Safiro'; src: url('fonts/Safiro-SemiBold.otf') format('opentype'); font-weight: 600; }
+  @font-face { font-family: 'Safiro'; src: url('fonts/Safiro-Bold.otf') format('opentype'); font-weight: 700; }
+  @font-face { font-family: 'Simplon Mono'; src: url('fonts/SimplonMono-Regular.otf') format('opentype'); font-weight: 400; }
+  @font-face { font-family: 'Simplon Mono'; src: url('fonts/SimplonMono-Medium.otf') format('opentype'); font-weight: 500; }
+  @font-face { font-family: 'Simplon Mono'; src: url('fonts/SimplonMono-Bold.otf') format('opentype'); font-weight: 700; }
+
+  :root {
+    --off-black: #262626;
+    --bg: #1e1e1e;
+    --surface: #2e2e2e;
+    --surface-raised: #363636;
+    --paper-white: #F5F3EE;
+    --text: rgba(245, 243, 238, 0.88);
+    --text-dim: rgba(245, 243, 238, 0.5);
+    --text-faint: rgba(245, 243, 238, 0.28);
+    --yellow: #E2C641;
+    --moss: #B5BCA6;
+    --honey: #D0AA71;
+    --lake-gray: #4A5150;
+    --warm-gray: #E7E4D7;
+    --pale-green: #DDD9B5;
+    --border: rgba(245, 243, 238, 0.08);
+    --border-hover: rgba(245, 243, 238, 0.16);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Safiro', Georgia, serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    background: rgba(30, 30, 30, 0.88);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 1.1rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  nav .logo svg { height: 20px; width: auto; display: block; }
+  nav .nav-links { display: flex; gap: 2rem; }
+  nav .nav-links a {
+    font-family: 'Simplon Mono', monospace;
+    text-decoration: none;
+    color: var(--text-dim);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  nav .nav-links a:hover { color: var(--paper-white); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 3rem; }
+
+  /* ── EYEBROW ── */
+  .eyebrow {
+    font-family: 'Simplon Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--moss);
+    margin-bottom: 1.4rem;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 5rem;
+    padding-bottom: 2rem;
+  }
+  .hero .eyebrow { color: var(--yellow); margin-bottom: 1.8rem; }
+  .hero h1 {
+    font-size: clamp(3rem, 5.5vw, 5rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--paper-white);
+    margin-bottom: 2.2rem;
+  }
+  .hero .intro {
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: var(--text-dim);
+    max-width: 580px;
+    line-height: 1.7;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 7rem 0;
+    border-top: 1px solid var(--border);
+  }
+  section h2 {
+    font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+    font-weight: 700;
+    color: var(--paper-white);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+  section p {
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 1rem;
+    max-width: 620px;
+  }
+  section p strong {
+    font-weight: 600;
+    color: var(--paper-white);
+  }
+
+  /* ── BACKGROUND ── */
+  .bg-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 1.5rem;
+  }
+  .bg-cols p { max-width: 100%; }
+
+  /* ── ARGUMENT CARDS ── */
+  .argument-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-top: 2.5rem;
+  }
+  .argument-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .argument-card:hover {
+    border-color: var(--border-hover);
+    background: var(--surface-raised);
+  }
+  .argument-card .q {
+    font-family: 'Simplon Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 0.9rem;
+  }
+  .argument-card p {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    margin-bottom: 0;
+    max-width: 100%;
+    color: var(--text);
+  }
+
+  /* ── CHANGE CALLOUT ── */
+  .change-callout {
+    border-left: 2px solid var(--yellow);
+    padding: 1.5rem 2rem;
+    background: rgba(226, 198, 65, 0.04);
+    border-radius: 0 12px 12px 0;
+    margin: 2.5rem 0 0;
+  }
+  .change-callout p { margin-bottom: 0; max-width: 100%; }
+
+  /* ── STATEMENT BANNER ── */
+  .statement-banner {
+    padding: 7rem 0;
+    border-top: 1px solid var(--border);
+    background: var(--off-black);
+    position: relative;
+    overflow: hidden;
+  }
+  .statement-banner::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    left: -10%;
+    width: 50%;
+    height: 180%;
+    background: radial-gradient(ellipse, rgba(226, 198, 65, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .statement-banner .inner { max-width: 700px; position: relative; }
+  .statement-banner .eyebrow { color: var(--yellow); }
+  .statement-banner blockquote {
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--paper-white);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .statement-banner blockquote strong {
+    font-weight: 700;
+    color: var(--yellow);
+  }
+
+  /* ── HOW CARDS ── */
+  .how-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.2rem;
+    margin-top: 2.5rem;
+  }
+  .how-card {
+    padding: 2rem;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.3s;
+  }
+  .how-card:hover { border-color: var(--border-hover); }
+  .how-card h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--paper-white);
+    margin-bottom: 0.8rem;
+    line-height: 1.3;
+  }
+  .how-card p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    margin-bottom: 0;
+    max-width: 100%;
+    color: var(--text);
+  }
+
+  /* ── COMMS CARDS ── */
+  .comms-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.2rem;
+    margin-top: 2.5rem;
+  }
+  .comms-card {
+    padding: 2rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    transition: border-color 0.3s;
+  }
+  .comms-card:hover { border-color: var(--border-hover); }
+  .comms-card h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--paper-white);
+    margin-bottom: 0.8rem;
+    line-height: 1.3;
+  }
+  .comms-card p {
+    font-size: 0.88rem;
+    margin-bottom: 0;
+    max-width: 100%;
+    color: var(--text);
+    line-height: 1.65;
+  }
+
+  /* ── OBJECTIVES ── */
+  .metric-hero {
+    text-align: center;
+    padding: 4.5rem 2.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin: 2.5rem 0;
+  }
+  .metric-hero .number {
+    font-family: 'Simplon Mono', monospace;
+    font-size: clamp(4rem, 8vw, 6rem);
+    font-weight: 700;
+    color: var(--yellow);
+    line-height: 1;
+  }
+  .metric-hero .label {
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-top: 0.8rem;
+  }
+  .metric-hero .sub {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-top: 1rem;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+  }
+
+  .supporting-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.2rem;
+    margin: 2.5rem 0;
+  }
+  .s-metric {
+    text-align: center;
+    padding: 2rem 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .s-metric .val {
+    font-family: 'Simplon Mono', monospace;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--paper-white);
+  }
+  .s-metric .desc {
+    font-size: 0.76rem;
+    font-weight: 400;
+    color: var(--text-dim);
+    margin-top: 0.6rem;
+    line-height: 1.55;
+  }
+
+  .goals-list {
+    margin-top: 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .goal-item {
+    display: flex;
+    gap: 1.5rem;
+    align-items: baseline;
+    padding: 1.8rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .goal-item:last-child { border-bottom: 1px solid var(--border); }
+  .goal-num {
+    font-family: 'Simplon Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    min-width: 2rem;
+  }
+  .goal-item h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--paper-white);
+    margin-bottom: 0.35rem;
+  }
+  .goal-item p {
+    font-size: 0.9rem;
+    margin-bottom: 0;
+    max-width: 100%;
+  }
+
+  /* ── AUDIENCES ── */
+  .audience-cards {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 1.2rem;
+    margin-top: 2.5rem;
+  }
+  .audience-card {
+    padding: 2.5rem;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+  .audience-card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    line-height: 1.3;
+  }
+  .audience-card p { max-width: 100%; }
+  .audience-card.primary {
+    background: var(--warm-gray);
+    border-color: transparent;
+  }
+  .audience-card.primary h3 { color: var(--off-black); }
+  .audience-card.primary p { color: rgba(38, 38, 38, 0.65); }
+  .audience-card.primary .core-msg {
+    border-top: 1px solid rgba(38, 38, 38, 0.1);
+    padding-top: 1.2rem;
+    margin-top: 1.2rem;
+    font-style: italic;
+    color: var(--off-black);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .audience-card.secondary {
+    background: var(--surface);
+  }
+  .audience-card.secondary h3 { color: var(--paper-white); }
+  .audience-card.secondary p { font-size: 0.9rem; margin-bottom: 0; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3.5rem 0;
+    text-align: center;
+    border-top: 1px solid var(--border);
+  }
+  footer span {
+    font-family: 'Simplon Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 400;
+    color: var(--text-faint);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ── SUB-SECTION SPACER ── */
+  .sub-section { padding-top: 5rem; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 820px) {
+    nav { padding: 1rem 1.5rem; }
+    nav .nav-links { display: none; }
+    .container { padding: 0 1.5rem; }
+    .bg-cols, .argument-grid, .how-grid, .comms-grid,
+    .supporting-metrics, .audience-cards { grid-template-columns: 1fr; }
+    section { padding: 5rem 0; }
+  }
+
+  /* ── FADE-IN ── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <svg width="423" height="51" viewBox="0 0 423 51" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 47.8767C0 47.8767 2.04651 50.12 6.23137 50.12C18.4186 50.12 22.0525 37.8016 24.978 25.47L0 25.5225V47.8767Z" fill="#E7E4D7"/>
+      <path d="M49.9433 3.06329C49.9433 3.06329 47.8968 0.820002 43.7119 0.820002C31.5246 0.820002 27.8908 13.1384 24.9653 25.47L49.9433 25.4175V3.06329Z" fill="#B5BCA6"/>
+      <path d="M11.7418 15.5129C15.7991 15.5129 19.0882 12.2238 19.0882 8.16645C19.0882 4.10911 15.7991 0.820002 11.7418 0.820002C7.68444 0.820002 4.39532 4.10911 4.39532 8.16645C4.39532 12.2238 7.68444 15.5129 11.7418 15.5129Z" fill="#E2C641"/>
+      <path d="M73.9432 0.91H93.3132C103.273 0.91 110.083 8.14 110.083 17.19C110.083 26.24 103.273 33.54 93.3132 33.54H84.7532V50.03H73.9432V0.91ZM92.6832 23.44C96.3332 23.44 99.1432 20.84 99.1432 17.19C99.1432 13.54 96.3332 10.94 92.6832 10.94H84.7532V23.43H92.6832V23.44Z" fill="#F5F3EE"/>
+      <path d="M121.663 0.91H142.783L155.693 50.03H144.393L142.003 40.63H122.353L119.963 50.03H108.663L121.663 0.91ZM139.413 30.38L132.183 2.03L124.953 30.38H139.413Z" fill="#F5F3EE"/>
+      <path d="M160.963 0.91H182.993C192.533 0.91 197.803 6.59 197.803 13.19C197.803 18.73 193.943 24 184.893 24.07C193.173 24.77 197.383 29.12 197.383 36.98V50.03H186.503V39.78C186.503 36.41 184.323 33.82 179.973 33.82H171.763V50.03H160.953V0.91H160.963ZM180.403 23.72C183.983 23.72 186.793 20.91 186.793 17.33C186.793 13.75 183.983 11.01 180.403 11.01H171.773V23.71H180.403V23.72Z" fill="#F5F3EE"/>
+      <path d="M214.643 0.91H235.763L248.673 50.03H237.373L234.983 40.63H215.333L212.943 50.03H201.643L214.623 0.91H214.643ZM232.393 30.38L225.163 2.03L217.933 30.38H232.393Z" fill="#F5F3EE"/>
+      <path d="M253.943 0.91H275.343C284.253 0.91 289.233 5.12 289.233 11.65C289.233 15.58 286.563 20.77 278.843 21.05C286.213 22.31 290.563 27.58 290.563 34.73C290.563 43.43 285.023 50.03 274.143 50.03H253.933V0.91H253.943ZM272.963 20.49C275.983 20.49 277.943 18.17 277.943 15.72C277.943 13.27 276.193 10.95 272.963 10.95H264.753V20.49H272.963ZM274.223 40C277.173 40 279.343 37.68 279.343 34.74C279.343 31.8 277.163 29.62 274.223 29.62H264.753V40.01H274.223V40Z" fill="#F5F3EE"/>
+      <path d="M294.433 25.47C294.433 11.15 305.243 0 320.463 0C335.683 0 346.493 11.3 346.493 25.47C346.493 39.64 335.753 50.94 320.393 50.94C305.033 50.94 294.433 39.92 294.433 25.47ZM320.463 40.42C328.463 40.42 335.273 34.67 335.273 25.47C335.273 16.27 328.463 10.52 320.463 10.52C312.463 10.52 305.653 16.41 305.653 25.47C305.653 34.53 312.463 40.42 320.463 40.42Z" fill="#F5F3EE"/>
+      <path d="M353.173 0.91H364.053V39.93H384.963V50.04H353.173V0.91Z" fill="#F5F3EE"/>
+      <path d="M390.583 0.91H422.093V11.02H401.393V20.14H419.713V29.96H401.393V39.92H422.863V50.03H390.583V0.91Z" fill="#F5F3EE"/>
+    </svg>
+  </div>
+  <div class="nav-links">
+    <a href="#strategy">Strategy</a>
+    <a href="#approach">Approach</a>
+    <a href="#objectives">Objectives</a>
+    <a href="#audiences">Audiences</a>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<div class="hero container">
+  <div class="eyebrow">Strategy 2026</div>
+  <h1>Story before<br>chart.</h1>
+  <p class="intro">Our priority is to establish Parabole as the go-to strategic partner for organisations whose data needs to reach audiences beyond their internal teams.</p>
+</div>
+
+<!-- ═══ BACKGROUND ═══ -->
+<section id="strategy" class="fade-in">
+  <div class="container">
+    <div class="eyebrow">Background</div>
+    <h2>Who we are</h2>
+    <div class="bg-cols">
+      <div>
+        <p>Parabole is a communications studio built entirely around data storytelling, founded in Paris in 2022 with a US subsidiary in Austin as of 2026. We work primarily with mission-driven organisations (UN agencies, NGOs, foundations) and selectively with private-sector clients.</p>
+      </div>
+      <div>
+        <p>We sit in the data communications category. This includes dataviz studios, design agencies that do data work, freelance data visualisation designers, and the in-house teams at larger communications firms.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ARGUMENT ═══ -->
+<section class="fade-in">
+  <div class="container">
+    <div class="eyebrow">Strategy Argument</div>
+    <h2>Most studios are either design-led or tool-led</h2>
+    <p>Design agencies and freelancers receive a brief and a dataset, then produce beautiful charts and layouts. Dataviz tool platforms let teams self-serve with templates. In both cases, the client is expected to have already figured out the hard part: what the data should say, to whom, and in what format.</p>
+
+    <div class="argument-grid">
+      <div class="argument-card">
+        <div class="q">Why does this suck?</div>
+        <p>Because the hard part is exactly the part most organisations get wrong. They skip straight from "we have data" to "we need a report" without questioning whether a report is the right format, whether they've identified the real insight, or whether the audience they're targeting will ever open a 40-page PDF. The result: months of research end up in formats that don't travel beyond the inner circle. The data deserved better.</p>
+      </div>
+      <div class="argument-card">
+        <div class="q">The secret we've realised</div>
+        <p>The most important decisions in a data communication project happen <strong>before any design begins</strong>. The narrative strategy (who is this for, what should they take away, what format gives this the best chance of reaching them) determines whether the final product works or not. Getting the design right on the wrong story is still a failure.</p>
+      </div>
+      <div class="argument-card">
+        <div class="q">What does that enable us to do?</div>
+        <p>We split every engagement into two stages: strategy first, then execution. We're in the room when the brief is being shaped, not just when the design is being made. And because we own the full production arc (editorial strategy, information design, graphic design, development when needed), the strategic thinking carries through to the final output without getting lost in handoffs between vendors.</p>
+      </div>
+      <div class="argument-card">
+        <div class="q">The ultimate benefit to the client</div>
+        <p>Their data actually reaches the people who need to act on it. <strong>Not just published, but understood. Not just designed, but strategically positioned to drive decisions.</strong></p>
+      </div>
+    </div>
+
+    <div class="change-callout">
+      <p>We were wrong about <strong>positioning ourselves by our outputs</strong>. We used to lead with "we make reports, microsites and infographics." That's a menu, not a strategy. It invites comparison on price and aesthetics, which is a race we don't want to run. We need to lead with the strategic value we bring, not the formats we produce.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STATEMENT BANNER ═══ -->
+<div class="statement-banner fade-in">
+  <div class="container">
+    <div class="inner">
+      <div class="eyebrow">Strategy Statement</div>
+      <blockquote>We are a <strong>communications studio entirely built around data storytelling</strong>. We define the narrative strategy before any design begins, and both stages are delivered under one roof.</blockquote>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HOW WE DELIVER ═══ -->
+<section id="approach" class="fade-in">
+  <div class="container">
+    <div class="eyebrow">Delivery</div>
+    <h2>How we deliver it</h2>
+    <div class="how-grid">
+      <div class="how-card">
+        <h3>Strategy-first process</h3>
+        <p>Every major project begins with a defined narrative strategy phase: audience, key message, format, editorial angle. Only once that's agreed do we move into production. This is what makes us a strategic partner rather than a production studio.</p>
+      </div>
+      <div class="how-card">
+        <h3>Full-arc ownership</h3>
+        <p>Editorial strategy, information design, graphic design, motion, and front-end development sit under one roof. The client doesn't need to stitch together a strategist, a designer, and a developer from different vendors. The thinking carries through to the final pixel.</p>
+      </div>
+      <div class="how-card">
+        <h3>Senior, founder-led team</h3>
+        <p>The person defining the strategy is also the person overseeing execution. No handoff gaps, no telephone game between account managers and creatives. Clients get direct access to the people doing the work.</p>
+      </div>
+    </div>
+
+    <!-- ── COMMUNICATE ── -->
+    <div class="sub-section">
+      <div class="eyebrow">Communications</div>
+      <h2>How we communicate it</h2>
+      <div class="comms-grid">
+        <div class="comms-card">
+          <h3>Show the thinking, not just the output</h3>
+          <p>On LinkedIn and The Plot, we deconstruct the strategic decisions behind our work: why this format, why this narrative structure, what the data almost said vs. what it actually said. This is the content that positions us as strategic, not just executional.</p>
+        </div>
+        <div class="comms-card">
+          <h3>Lead with the positioning everywhere</h3>
+          <p>Website headline, proposals, case studies, impact report — all consistently framed around "communications studio built entirely around data storytelling." Case studies make the strategy phase visible, woven into the project narrative rather than listed as a separate deliverable.</p>
+        </div>
+        <div class="comms-card">
+          <h3>Track and publish the north-star metric</h3>
+          <p>"Datasets unlocked" is the public measure of our mission. It appears in the impact report, in quarterly LinkedIn updates woven into project posts, and over time becomes the thing people associate with Parabole.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ OBJECTIVES ═══ -->
+<section id="objectives" class="fade-in">
+  <div class="container">
+    <div class="eyebrow">Objectives</div>
+    <h2>What we're tracking</h2>
+
+    <div class="metric-hero">
+      <div class="number">30</div>
+      <div class="label">datasets unlocked per two-year cycle</div>
+      <div class="sub">Each one of them should go from inaccessible to understood by the people who need it.</div>
+    </div>
+
+    <div class="supporting-metrics">
+      <div class="s-metric">
+        <div class="val">70%+</div>
+        <div class="desc">Repeat partner rate — the strongest proxy for whether the work delivers</div>
+      </div>
+      <div class="s-metric">
+        <div class="val">&uarr;</div>
+        <div class="desc">Average project value trending up — strategy-led engagements command higher fees</div>
+      </div>
+      <div class="s-metric">
+        <div class="val">90%+</div>
+        <div class="desc">Major projects starting with a defined strategy phase</div>
+      </div>
+    </div>
+
+    <h2 style="margin-top: 4rem;">Goals</h2>
+    <div class="goals-list">
+      <div class="goal-item">
+        <div class="goal-num">01</div>
+        <div>
+          <h3>Process</h3>
+          <p>Establish strategic definition as the integrated first phase of every major project.</p>
+        </div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-num">02</div>
+        <div>
+          <h3>Reputation</h3>
+          <p>Be known as the studio that understands the data before designing anything — the one that asks "what should this say?" before "what should this look like?"</p>
+        </div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-num">03</div>
+        <div>
+          <h3>Growth</h3>
+          <p>Use the US entity to expand reach with international organisations headquartered or operating in the US, particularly in the development and global health space.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ AUDIENCES ═══ -->
+<section id="audiences" class="fade-in">
+  <div class="container">
+    <div class="eyebrow">Audiences & Messaging</div>
+    <h2>Who we're talking to</h2>
+
+    <div class="audience-cards">
+      <div class="audience-card primary">
+        <h3>Primary — Mission-driven organisations</h3>
+        <p>UN agencies, NGOs, foundations, think tanks, research institutions. They spend months gathering data to drive change, but the output gets stuck in formats that don't travel. These orgs are proud of their reports and should be. The angle is that the work deserves a wider audience.</p>
+        <div class="core-msg">"You've done the hard work of gathering the data. We make sure it reaches the people who need to act on it."</div>
+      </div>
+      <div class="audience-card secondary">
+        <h3>Secondary — Private sector (silent)</h3>
+        <p>Tech, healthcare, finance. These come through referrals. No dedicated content. The methodology-focused LinkedIn posts and the portfolio do the work. The Moloco and Vinted case studies on the website are enough.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <span>Parabole &middot; Strategy 2026 &middot; Internal</span>
+  </div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
